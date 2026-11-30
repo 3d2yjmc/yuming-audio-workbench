@@ -104,7 +104,7 @@
     $("picker-places").replaceChildren();
     $("picker-list").replaceChildren();
     $("picker-list-title").textContent = "子文件夹";
-    $("picker-title").textContent = button.dataset.browse === "output" ? "选择音色储存文件夹" : "选择软件数据目录";
+    $("picker-title").textContent = button.dataset.browse === "directory" ? "选择音频储存文件夹" : button.dataset.browse === "output" ? "选择音色储存文件夹" : "选择软件数据目录";
     editName(false);
     dialog.showModal();
     const initial = address.value;

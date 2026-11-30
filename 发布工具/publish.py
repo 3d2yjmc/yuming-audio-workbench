@@ -28,6 +28,7 @@ FILES = (
     "web/index.html", "web/drama.css", "web/studio.css", "web/studio.js",
     "web/folders.css", "web/folders.js", "web/wave.css", "web/wave.js",
     "web/shell.css", "web/shell.js",
+    "film.py", "film_media.py", "JianyingAudio.exe", "web/film.html", "web/film.css", "web/film.js",
 )
 
 

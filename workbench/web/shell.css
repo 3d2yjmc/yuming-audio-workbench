@@ -8,4 +8,6 @@ html.ym-open .workspace-nav button.nav[data-view] {background:transparent;border
 html.ym-open .workspace-nav button.nav[data-view]:hover {background:var(--hover);color:var(--text)}
 #ym-view:not([hidden]) {display:flex;flex:1;min-width:0;height:100dvh}
 #ym-frame {width:100%;height:100%;border:0;background:var(--bg)}
+#ym-film-frame {width:100%;height:100%;border:0;background:var(--bg)}
+.compact-studio .ym-entry+.ym-entry{margin-top:6px}
 @media(max-width:760px){.compact-studio .ym-entry{margin:3px 0;padding:4px 9px;min-height:31px;font-size:13px}.ym-open #ym-view{height:calc(100dvh - 92px)}}

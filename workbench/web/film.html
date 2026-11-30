@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫剧音频修改 · 屿明音频工作台</title>
+<link rel="stylesheet" href="/studio/assets/studio.css"><link rel="stylesheet" href="/studio/assets/folders.css"><link rel="stylesheet" href="/studio/assets/drama.css"><link rel="stylesheet" href="/studio/assets/film.css">
+<script defer src="/studio/assets/film.js"></script><script defer src="/studio/assets/folders.js"></script></head>
+<body><main class="film-page">
+<header class="film-top"><div><h1>漫剧音频修改</h1><p id="file-title">打开成片，提取人声并修改台词。</p></div><button id="switch" hidden>更换素材</button></header>
+<section id="setup" class="pane import-pane"><h2>导入素材</h2>
+<form id="import-form"><label for="media">视频或音频</label><input type="file" id="media" required accept="video/*,audio/*,.mkv,.ts,.m4a">
+<label for="directory">储存位置</label><div class="path-row"><input id="directory" placeholder="选择项目文件夹" required><button type="button" data-browse="directory">选择文件夹</button></div>
+<p class="hint">生成版本放入「临时音频」，选定的 WAV 放入「保存音频」。</p>
+<div class="actions"><button id="dismiss" type="button" hidden>返回当前素材</button><button id="upload" class="primary">提取人声</button></div></form></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="desk" hidden><div class="film-grid"><section class="pane"><div class="panel-heading"><h2>人声编辑</h2><button id="retry" hidden>重新准备</button></div>
+<p id="stage" role="status"></p><div id="controls" hidden>
+<div class="track" id="wave" aria-label="人声波形"><canvas></canvas><div id="selection"></div><button type="button" class="handle" id="start-handle" role="slider" aria-label="裁剪起点"></button><button type="button" class="handle" id="end-handle" role="slider" aria-label="裁剪终点"></button></div>
+<div class="wave-tools"><button id="preview">试听选区</button><span id="length"></span></div><audio id="voice" preload="metadata"></audio>
+<div class="interval"><label>起点（秒）<input id="first" type="number" min="0" step="0.01"></label><label>终点（秒）<input id="last" type="number" min="0" step="0.01"></label><button id="crop">裁剪</button><button id="restore">恢复完整人声</button></div>
+<div class="fieldhead"><label for="original">原人声台词</label><button id="asr" class="text-button">识别台词</button></div><textarea id="original" rows="2" placeholder="识别或填写当前人声对应的原台词"></textarea>
+<label for="area">修改范围</label><select id="area"><option value="whole">整段人声</option><option value="segment">波形选区</option></select>
+<label for="target">修改后的台词</label><textarea id="target" rows="3" placeholder="输入要生成的台词"></textarea>
+<label id="direction-label" for="direction">演绎要求</label><input id="direction" placeholder="例如：语速放慢，语气轻一些">
+<div class="actions"><button id="generate" class="primary">生成修改版</button></div></div></section>
+<section class="pane result-pane"><div class="panel-heading"><h2>编辑结果</h2><span id="count" class="count">0 个版本</span></div><div id="results"></div>
+<div class="export"><span id="chosen"></span><div class="actions"><button id="save">一键保存</button><button id="send" class="primary">保存并导入剪映</button></div></div></section></div>
+<div id="location" class="hint"></div></div></main>
+<dialog id="folder-picker" aria-labelledby="picker-title">
+  <header class="picker-heading"><h2 id="picker-title">选择储存文件夹</h2><button type="button" class="icon-button" data-close aria-label="关闭文件夹选择器">×</button></header>
+  <form id="picker-navigate" class="picker-path">
+    <button type="button" id="picker-up" aria-label="上一级文件夹" title="上一级文件夹">↑</button>
+    <input id="picker-address" aria-label="文件夹路径" placeholder="输入完整路径，或从下方选择磁盘" spellcheck="false" autocomplete="off">
+    <button type="submit" id="picker-go">前往</button>
+  </form>
+  <div class="picker-body">
+    <aside class="picker-sidebar" aria-label="可用位置"><b>位置</b><div id="picker-places"></div></aside>
+    <section class="picker-contents" aria-label="文件夹列表">
+      <div class="picker-tools">
+        <div id="picker-toolbar"><strong id="picker-list-title">此电脑</strong><button type="button" id="picker-new">＋ 新建文件夹</button></div>
+        <form id="picker-create" hidden>
+          <input id="picker-name" aria-label="新文件夹名称" placeholder="新文件夹名称" autocomplete="off" maxlength="255" required>
+          <button type="submit" id="picker-add">创建</button><button type="button" id="picker-dismiss" aria-label="取消新建">取消</button>
+        </form>
+      </div>
+      <div id="picker-list"></div>
+    </section>
+  </div>
+  <div id="picker-feedback" aria-live="polite"></div>
+  <footer class="picker-footer"><button type="button" data-close>取消</button><button type="button" class="primary" id="picker-choose">使用此文件夹</button></footer>
+</dialog>
+</body></html>

@@ -63,6 +63,7 @@
         <button class="nav" data-view="takes"><span><svg class="icon"><use href="#i-history"/></svg></span><span data-i18n="History">History</span></button>
         <button class="nav" data-view="settings"><span><svg class="icon"><use href="#i-settings"/></svg></span><span data-i18n="Settings">Settings</span></button>
       </nav>
+      <button class="ym-entry" id="ym-film" aria-controls="ym-view" aria-pressed="false"><svg class="icon"><use href="#i-scene"/></svg>漫剧音频修改</button>
       <button class="ym-entry" id="ym-entry" aria-controls="ym-view" aria-pressed="false"><svg class="icon"><use href="#i-wave"/></svg>音色设计工作区</button>
       <div class="sidebar-bottom">
         <div class="local-card"><div class="local-card-title"><span class="local-dot"></span><b data-i18n="Local workspace">Local workspace</b></div><div class="device-summary"><svg class="icon"><use href="#i-cpu"/></svg><span id="hero-hardware" data-i18n="Detecting hardware">Detecting hardware</span></div><small id="hero-memory" data-i18n="Automatic placement">Automatic placement</small></div>
@@ -380,7 +381,7 @@
       </div>
       </div>
     </main>
-    <section id="ym-view" hidden><iframe id="ym-frame" title="音色设计工作区"></iframe></section>
+    <section id="ym-view" hidden><iframe id="ym-film-frame" title="漫剧音频修改" hidden></iframe><iframe id="ym-frame" title="音色设计工作区" hidden></iframe></section>
   </div>
   <dialog id="voice-library-dialog" class="studio-dialog voice-library-dialog" aria-labelledby="voice-library-title">
     <div class="studio-dialog-heading"><h2 id="voice-library-title" data-i18n="Add a voice">Add a voice</h2><button id="close-voice-library" type="button" class="icon-btn" title="Close" data-i18n-title="Close" aria-label="Close" data-i18n-aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>

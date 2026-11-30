@@ -5,12 +5,15 @@ import re
 import secrets
 import sqlite3
 import time
+import tempfile
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import unquote, urlsplit
 
 import soundfile as sf
 from store import Studio, StudioError, parse_roles, waveform
+from film import FilmEditor, MEDIA
 
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
@@ -59,6 +62,7 @@ def workbench_handler(original, state, root):
         return rate, samples
 
     studio = Studio(generate, state.data_root / "workbench-location.json")
+    film = FilmEditor(state, root)
 
     class Handler(original):
         def do_GET(self):
@@ -84,6 +88,28 @@ def workbench_handler(original, state, root):
                                    or (origin and origin != "http://"+host)))):
                 return self._json(403, {"error":"请从本机工作台提交操作。"})
             try:
+                if not write and path == "/studio/film/":
+                    return self._file(WEB/"film.html","text/html; charset=utf-8")
+                if path == "/studio/api/film/upload" and write:
+                    name = Path(unquote(self.headers.get("X-Film-Name", ""))).name
+                    output = existing_folder(unquote(self.headers.get("X-Film-Output", "")))
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if (not 0 < length <= 4 * 1024**3 or Path(name).suffix.lower() not in MEDIA
+                            or Path(name).is_reserved() or re.search(r'[<>:"/\\|?*\x00-\x1f]', name)):
+                        raise ValueError("请选择 4 GB 以内的视频或音频。")
+                    with tempfile.NamedTemporaryFile(dir=output, delete=False) as target:
+                        pending = Path(target.name)
+                    try:
+                        with pending.open("wb") as target:
+                            while length:
+                                block = self.rfile.read(min(length, 1024*1024))
+                                if not block:
+                                    raise ValueError("素材传输中断。")
+                                target.write(block)
+                                length -= len(block)
+                        return self._json(200,film.create(name,output,pending))
+                    finally:
+                        pending.unlink(missing_ok=True)
                 if not write and path == "/studio/":
                     return self._file(WEB/"index.html","text/html; charset=utf-8")
                 if not write and path.startswith("/studio/assets/"):
@@ -99,10 +125,28 @@ def workbench_handler(original, state, root):
                 if isinstance(result, Path):
                     return self._file(result,"audio/wav")
                 return self._json(200,result)
-            except (ValueError, OSError, KeyError, TypeError, sqlite3.Error) as exc:
+            except (ValueError, OSError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError, sqlite3.Error) as exc:
                 return self._json(400,{"error":str(exc)})
 
         def dispatch(self, route, b, write):
+            if route.startswith("film/"):
+                action = route[5:]
+                if not write:
+                    if action == "about":
+                        return {"app":"yuming-film-edit","protocol":1}
+                    if action in {"state","view"}:
+                        return film.snapshot(action=="view")
+                    match = re.fullmatch(r"(audio|wave)/([a-f0-9]{32})/(source|original|[a-f0-9]{32})", action)
+                    if match:
+                        method, key, item = match.groups()
+                        return film.file(key,item) if method=="audio" else film.wave(key,item)
+                elif action == "link":
+                    return film.create(b["source"], b["output"])
+                elif action in {"save","import"}:
+                    return film.save(b, action=="import")
+                elif action in {"crop","restore","generate","retry","transcribe"}:
+                    return film.action(action,b)
+                raise ValueError("不支持的音频操作。")
             if route == "library":
                 if write:
                     studio.use_root(b["path"])
