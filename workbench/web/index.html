@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音色设计工作区 · 屿明音频工作台</title>
+<link rel="stylesheet" href="/studio/assets/studio.css"><link rel="stylesheet" href="/studio/assets/wave.css">
+<script defer src="/studio/assets/wave.js"></script><script defer src="/studio/assets/studio.js"></script>
+<link rel="stylesheet" href="/studio/assets/folders.css"><script defer src="/studio/assets/folders.js"></script>
+<link rel="stylesheet" href="/studio/assets/drama.css"></head><body>
+<header class="top"><h1 class="studio-heading">音色设计工作区</h1><nav><button id="settings">储存设置</button></nav></header>
+<main id="home" class="wrap">
+<div class="page-title"><div><h1>音色项目</h1><p>从一份角色稿开始，为每个角色选定声音。</p></div><button class="primary" id="new">＋ 新建项目</button></div>
+<div class="home-grid">
+<section class="panel" id="new-panel"><div class="panel-head"><div><h2>新建音色项目</h2><p>按原稿顺序建立角色工作区。</p></div><span class="symbol" aria-hidden="true">＋</span></div>
+<form id="create-form">
+<label>项目名称<input id="project-name" placeholder="例如：郐县风云 · 第一卷" required maxlength="160"></label>
+<div class="fieldhead"><label for="raw">角色稿</label><button class="text-button" id="import" type="button">↑ 导入 TXT</button><input type="file" id="upload" accept=".txt,.text,text/plain" hidden></div>
+<textarea id="raw" rows="8" required placeholder="角色名（版本）-身份介绍&#10;Control Instruction: 声线、年龄、语气……&#10;Target Text: 用来试听的台词。"></textarea>
+<div id="preview" class="hint" aria-live="polite">支持粘贴文本，或导入 UTF-8、GBK 编码的 TXT。</div>
+<label for="output">音色储存文件夹</label><div class="path-row"><input id="output" placeholder="选择临时试音和保存音色的位置" required><button type="button" data-browse="output">选择文件夹</button></div>
+<p class="hint">在此分别建立「临时音色」和「保存音色」文件夹。</p>
+<div id="first-location"><label for="first-root">软件数据目录</label><div class="path-row"><input id="first-root"><button type="button" data-browse="first-root">选择文件夹</button></div></div>
+<div class="form-end"><span id="create-error" class="error" role="alert"></span><button class="primary" id="create" type="submit">创建并进入 →</button></div>
+</form></section>
+<section class="panel recent"><div class="panel-head"><div><h2>已有项目</h2><p id="library-label">从上次试音的位置继续。</p></div></div><div id="projects"></div></section>
+</div><p id="studio-version" class="hint"></p></main>
+
+<main id="work" class="wrap" hidden>
+<button class="back" id="back">← 所有项目</button>
+<div class="page-title work-title"><div><h1 id="title"></h1><p id="summary" aria-live="polite"></p></div><button id="batch" class="primary">▷ 按顺序生成</button></div>
+<div class="progress"><div id="progress-bar"></div></div>
+<div class="work-grid"><aside class="index panel"><div class="index-head"><h2>角色目录</h2><input id="search" type="search" placeholder="查找角色…" aria-label="查找角色"></div><div id="role-list"></div></aside><section id="cards" aria-label="角色工作区"></section></div>
+</main>
+<template id="card-template"><article class="card panel">
+<header class="card-head"><span class="number"></span><div><h2 class="role-title"></h2><div class="identity"></div></div><span class="status"></span></header>
+<div class="card-grid"><div class="fields">
+<label>声音描述 <small>Control Instruction</small><textarea rows="4" data-field="control"></textarea></label>
+<label>试音台词 <small>Target Text</small><textarea rows="3" data-field="target"></textarea></label>
+</div><div class="review"><div class="fieldhead"><b>音频试听</b><select aria-label="选择试音版本" class="versions" hidden></select></div>
+<div class="no-audio"><span class="wave" aria-hidden="true">▂ ▅ ▇ ▃ ▆ ▂</span>生成后可在这里试听</div>
+<audio preload="none" hidden></audio>
+<div class="wave-editor" hidden>
+  <div class="wave-track" aria-label="音频波形">
+    <canvas aria-hidden="true"></canvas><div class="wave-selection"></div><span class="wave-cursor"></span>
+    <button type="button" class="wave-handle start" role="slider" aria-label="裁剪起点" title="拖动起点"></button>
+    <button type="button" class="wave-handle end" role="slider" aria-label="裁剪终点" title="拖动终点"></button>
+  </div>
+  <div class="wave-times"><span class="wave-position"></span><strong class="wave-length"></strong></div>
+  <div class="wave-buttons"><button type="button" class="wave-play">播放</button><button type="button" class="wave-speed" aria-label="播放速度">1×</button><button type="button" class="wave-trim">裁剪</button><button type="button" class="wave-cancel">取消</button></div>
+  <div class="wave-message" role="status"></div>
+</div>
+<div class="take-note hint"></div>
+<label>导出文件名<div class="filename"><input data-field="name" autocomplete="off"><span>.wav</span></div></label><div class="name-note error"></div>
+<button class="save" data-action="save" disabled>保存音频</button></div></div>
+<footer class="card-foot"><span class="draft hint"></span><div class="actions"><button class="queue" data-action="queue">生成音色</button><button class="priority" data-action="priority" hidden>插队</button><button class="cancel" data-action="cancel" hidden>取消生成</button></div></footer><div class="failure error"></div>
+</article></template>
+
+<dialog id="location-dialog"><form id="location-form"><div class="dialog-head"><h2>软件数据储存位置</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div><p>角色稿、修改记录和任务队列保存在这里。选择已有数据目录可打开其中的项目。</p><label for="location">数据目录</label><div class="path-row"><input id="location" required><button type="button" data-browse="location">选择文件夹</button></div><div class="form-end"><span id="location-error" class="error"></span><button class="primary">使用此目录</button></div></form></dialog>
+<dialog id="replace-dialog"><div class="dialog-head"><h2>更新已保存的音色？</h2></div><p id="replace-path"></p><div class="actions"><button data-close>返回</button><button id="replace-yes" class="primary">替换为本次试音</button></div></dialog>
+<dialog id="folder-picker" aria-labelledby="picker-title">
+  <header class="picker-heading"><h2 id="picker-title">选择储存文件夹</h2><button type="button" class="icon-button" data-close aria-label="关闭文件夹选择器">×</button></header>
+  <form id="picker-navigate" class="picker-path">
+    <button type="button" id="picker-up" aria-label="上一级文件夹" title="上一级文件夹">↑</button>
+    <input id="picker-address" aria-label="文件夹路径" placeholder="输入完整路径，或从下方选择磁盘" spellcheck="false" autocomplete="off">
+    <button type="submit" id="picker-go">前往</button>
+  </form>
+  <div class="picker-body">
+    <aside class="picker-sidebar" aria-label="可用位置"><b>位置</b><div id="picker-places"></div></aside>
+    <section class="picker-contents" aria-label="文件夹列表">
+      <div class="picker-tools">
+        <div id="picker-toolbar"><strong id="picker-list-title">此电脑</strong><button type="button" id="picker-new">＋ 新建文件夹</button></div>
+        <form id="picker-create" hidden>
+          <input id="picker-name" aria-label="新文件夹名称" placeholder="新文件夹名称" autocomplete="off" maxlength="255" required>
+          <button type="submit" id="picker-add">创建</button><button type="button" id="picker-dismiss" aria-label="取消新建">取消</button>
+        </form>
+      </div>
+      <div id="picker-list"></div>
+    </section>
+  </div>
+  <div id="picker-feedback" aria-live="polite"></div>
+  <footer class="picker-footer"><button type="button" data-close>取消</button><button type="button" class="primary" id="picker-choose">使用此文件夹</button></footer>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

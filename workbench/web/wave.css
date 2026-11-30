@@ -1,0 +1,12 @@
+.wave-editor {padding:10px; border:1px solid var(--line); border-radius:9px; background:#fafbf6}
+.wave-track {height:64px; position:relative; margin:2px 8px 7px; touch-action:none; cursor:crosshair}
+.wave-track canvas,.wave-selection {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wave-selection {width:auto;border:1px solid #c98640;background:#eab77a35;border-radius:5px}
+.wave-cursor {position:absolute;top:0;bottom:0;width:2px;background:#345c4b;pointer-events:none}
+.wave-handle {position:absolute;top:0;bottom:0;width:16px;padding:0;margin-left:-8px;background:transparent;border:0;cursor:ew-resize;touch-action:none}
+.wave-handle::after {content:"";display:block;width:4px;height:70%;margin:auto;background:#bd7938;border-radius:5px}
+.wave-track .wave-handle:hover:enabled {background:#d09b4e33}
+.wave-times,.wave-buttons {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wave-times {justify-content:space-between;font-size:11px;font-variant-numeric:tabular-nums;color:var(--sub);padding-bottom:6px}
+.wave-buttons button {padding:4px 8px;font-size:12px}.wave-trim {margin-left:auto}
+.wave-message {font-size:12px;color:var(--sub);line-height:1.6}.wave-message:not(:empty){margin-top:6px}
