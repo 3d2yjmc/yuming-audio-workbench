@@ -259,4 +259,4 @@ class FilmEditor:
     def wave(self, key, item):
         file = self.file(key, item)
         stat = file.stat()
-        return waveform(file, stat.st_mtime_ns, stat.st_size)
+        return waveform(file, stat.st_mtime_ns, stat.st_size, bins=8192)

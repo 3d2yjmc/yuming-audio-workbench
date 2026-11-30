@@ -180,6 +180,12 @@
                 <div id="audio-import-preview" class="hidden">
                   <div class="audio-import-file-heading"><strong id="audio-import-filename"></strong><button id="audio-import-remove" class="text-btn" type="button" data-i18n="Remove audio">Remove audio</button></div>
                   <audio id="audio-import-player" controls preload="metadata" data-wave-window="15" data-frame-seconds="0.046439909297052155" data-selection-required="true"></audio>
+                  <div class="reference-wave-actions" id="audio-import-trim-actions">
+                    <button id="audio-import-crop" type="button" class="secondary-btn" disabled>裁剪选区</button>
+                    <button id="audio-import-restore" type="button" class="secondary-btn" disabled>恢复原音频</button>
+                    <a id="audio-import-download" class="text-btn" hidden download>下载裁剪音频</a>
+                    <span id="audio-import-trim-hint" class="field-help" role="status"></span>
+                  </div>
                 </div>
                 <p id="audio-import-asr-status" class="field-help" role="status" aria-live="polite"></p>
                 <details id="audio-import-original" class="audio-import-original">
@@ -415,6 +421,6 @@
   <script src="/assets/references.js"></script>
   <script src="/assets/audio-editor.js"></script>
   <script src="/assets/studio.js"></script>
-  <script src="/assets/audio-import.js"></script>
+  <script src="/studio/assets/audio-import.js"></script>
 </body>
 </html>

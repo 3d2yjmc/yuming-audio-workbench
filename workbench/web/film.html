@@ -4,8 +4,14 @@
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/studio/assets/studio.css"><link rel="stylesheet" href="/studio/assets/folders.css"><link rel="stylesheet" href="/studio/assets/drama.css"><link rel="stylesheet" href="/studio/assets/film.css">
 <script defer src="/assets/i18n.js"></script><script defer src="/assets/script-editor.js"></script>
-<script defer src="/studio/assets/film.js"></script><script defer src="/studio/assets/folders.js"></script></head>
-<body><main class="film-page">
+<script defer src="/studio/assets/film-player.js"></script><script defer src="/studio/assets/film.js"></script><script defer src="/studio/assets/folders.js"></script></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5zm5 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5zm5 5 6 6m-6 0 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg><main class="film-page">
 <header class="film-top"><div><h1>漫剧音频修改</h1><p id="file-title">打开成片，提取人声并修改台词。</p></div><button id="switch" hidden>更换素材</button></header>
 <section id="setup" class="pane import-pane"><h2>导入素材</h2>
 <form id="import-form"><label for="media">视频或音频</label><input type="file" id="media" required accept="video/*,audio/*,.mkv,.ts,.m4a">
@@ -13,16 +19,18 @@
 <p class="hint">生成版本放入「临时音频」，选定的 WAV 放入「保存音频」。</p>
 <div class="actions"><button id="dismiss" type="button" hidden>返回当前素材</button><button id="upload" class="primary">提取人声</button></div></form></section>
 <p id="notice" role="status" aria-live="polite"></p>
-<div id="desk" hidden><div class="film-grid"><section class="pane"><div class="panel-heading"><h2>人声编辑</h2><button id="retry" hidden>重新准备</button></div>
+<div id="desk" hidden><section class="pane timeline-pane"><div class="panel-heading"><h2>人声编辑</h2><button id="retry" hidden>重新准备</button></div>
 <p id="stage" role="status"></p><div id="controls" hidden>
-<div class="track" id="wave" aria-label="人声波形"><canvas></canvas><div id="selection"></div><button type="button" class="handle" id="start-handle" role="slider" aria-label="裁剪起点"></button><button type="button" class="handle" id="end-handle" role="slider" aria-label="裁剪终点"></button></div>
-<div class="wave-tools"><button id="preview">试听选区</button><span id="length"></span></div><audio id="voice" preload="metadata"></audio>
-<div class="interval"><label>起点（秒）<input id="first" type="number" min="0" step="0.01"></label><label>终点（秒）<input id="last" type="number" min="0" step="0.01"></label><button id="crop">裁剪</button><button id="restore">恢复完整人声</button></div>
+<div id="wave"><audio id="voice" preload="metadata" data-selection="true"></audio></div>
+<p class="track-help">点击定位，拖动波形框选。拖动选区可平移，拉动两端可调整范围。</p>
+<div class="interval"><label>起点（秒）<input id="first" type="number" min="0" step="0.01"></label><label>终点（秒）<input id="last" type="number" min="0" step="0.01"></label><span id="length"></span><button id="crop">裁剪选区</button><button id="restore">恢复完整人声</button></div>
+</div></section>
+<div class="film-grid" id="edit-panes" hidden><section class="pane"><h2>台词修改</h2>
 <div class="fieldhead"><label for="original">原人声台词</label><button id="asr" class="text-button">识别台词</button></div><textarea id="original" rows="2" placeholder="识别或填写当前人声对应的原台词"></textarea>
 <label for="area">修改范围</label><select id="area"><option value="whole">整段人声</option><option value="segment">波形选区</option></select>
 <div class="audio-edit-line"><label for="target" id="target-label">修改后的台词</label><textarea id="target" rows="3" placeholder="输入要生成的台词"></textarea></div>
 <label id="direction-label" for="direction">演绎要求</label><input id="direction" placeholder="例如：语速放慢，语气轻一些">
-<div class="actions"><button id="generate" class="primary">生成修改版</button></div></div></section>
+<div class="actions"><button id="generate" class="primary">生成修改版</button></div></section>
 <section class="pane result-pane"><div class="panel-heading"><h2>编辑结果</h2><span id="count" class="count">0 个版本</span></div><div id="results"></div>
 <div class="export"><span id="chosen"></span><div class="actions"><button id="save">一键保存</button><button id="send" class="primary">保存并导入剪映</button></div></div></section></div>
 <div id="location" class="hint"></div></div></main>

@@ -24,7 +24,7 @@ async function api(route, data) {
   if (!response.ok) throw Error(value.error || "操作失败");
   return value;
 }
-let state={}, meta=null, first=0, last=0, importing=false, sequence=0, waveKey="", resultKey="", actionBusy=false;
+let state={}, first=0, last=0, importing=false, sequence=0, waveKey="", resultKey="", actionBusy=false;
 const chosen=new Set();
 const voice=$("voice");
 const notice=text=>{$("notice").textContent=text;};
@@ -35,50 +35,32 @@ function chosenControls() {
   $("chosen").textContent=chosen.size ? "已选 "+chosen.size+" 个版本" : "勾选版本后保存";
   for(const id of ["save","send"]) $(id).disabled=!chosen.size || actionBusy;
 }
-function draw() {
-  const canvas=$("wave").querySelector("canvas"), rect=canvas.getBoundingClientRect();
-  if(!rect.width || !meta) return;
-  const dpr=window.devicePixelRatio||1;
-  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
-  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.fillStyle="#78869b";
-  const step=rect.width/meta.peaks.length, maximum=Math.max(.002,...meta.peaks);
-  meta.peaks.forEach((v,i)=>{const h=Math.max(1,(rect.height-12)*v/maximum);ctx.fillRect(i*step,(rect.height-h)/2,Math.max(1,step*.65),h);});
-}
-function bounds() {
-  if(!meta) return;
-  const a=first/meta.frames*100,b=last/meta.frames*100;
-  $("selection").style.left=a+"%";$("selection").style.right=(100-b)+"%";
-  for(const [id,pos,value] of [["start-handle",a,first],["end-handle",b,last]]) {
-    const h=$(id);h.style.left=pos+"%";h.setAttribute("aria-valuenow",String(value));
-    h.setAttribute("aria-valuemin","0");h.setAttribute("aria-valuemax",String(meta.frames));
-    h.setAttribute("aria-valuetext",(value/meta.rate).toFixed(2)+" 秒");
+StudioAudio.enhance($("wave"));
+function syncSelection() {
+  const range = StudioAudio.selection(voice);
+  const {rate, frames} = state;
+  if (!rate || !frames) return;
+  first = range ? Math.min(frames, Math.round(range.start * rate)) : 0;
+  last = range ? Math.min(frames, Math.round(range.end * rate)) : frames;
+  for (const [id, frame] of [["first", first], ["last", last]]) {
+    const field = $(id);
+    field.max = frames / rate;
+    if (document.activeElement !== field) field.value = (frame / rate).toFixed(2);
   }
-  if(document.activeElement!==$("first"))$("first").value=(first/meta.rate).toFixed(2);
-  if(document.activeElement!==$("last"))$("last").value=(last/meta.rate).toFixed(2);
-  $("length").textContent="选中 "+((last-first)/meta.rate).toFixed(2)+" 秒 / 共 "+(meta.frames/meta.rate).toFixed(2)+" 秒";
-  $("crop").disabled=actionBusy || !!state.busy || (first===0 && last===meta.frames);
+  $("length").textContent = range ? "选中 " + ((last-first)/rate).toFixed(2) + " 秒" : "尚未框选";
+  $("crop").disabled = actionBusy || !!state.busy || !range || first >= last || (first === 0 && last === frames);
 }
-function bound(side,value) {
-  if(!meta || !Number.isFinite(value))return;
+voice.addEventListener("drama:selectionchange", syncSelection);
+for (const id of ["first","last"]) $(id).onchange = () => {
+  const value = $(id).valueAsNumber;
+  if (!state.rate || !Number.isFinite(value)) return;
   voice.pause();
-  if(side==="first") first=Math.min(last-1,Math.max(0,Math.round(value)));
-  else last=Math.min(meta.frames,Math.max(first+1,Math.round(value)));
-  bounds();
-}
-for(const [id,side] of [["start-handle","first"],["end-handle","last"]]) {
-  const h=$(id);
-  h.onpointerdown=e=>{if(!meta)return;e.preventDefault();h.focus();h.setPointerCapture(e.pointerId);};
-  h.onpointermove=e=>{if(!meta||!h.hasPointerCapture(e.pointerId))return;const r=$("wave").getBoundingClientRect();bound(side,(e.clientX-r.left)/r.width*meta.frames);};
-  h.onkeydown=e=>{if(!meta || !["ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();
-    bound(side,(side==="first"?first:last)+(e.key==="ArrowLeft"?-1:1)*meta.rate*(e.shiftKey?1:.05));};
-}
-for(const id of ["first","last"]) $(id).onchange=()=>{if(meta)bound(id,Number($(id).value)*meta.rate);};
-$("preview").onclick=async()=>{if(!meta)return;if(!voice.paused){voice.pause();return;}
-  voice.currentTime=first/meta.rate;try{await voice.play();}catch(e){notice(e.message);}};
-voice.onplay=()=>{$("preview").textContent="暂停";const tick=()=>{if(voice.paused || !meta)return;if(voice.currentTime>=last/meta.rate){voice.pause();return;}requestAnimationFrame(tick);};tick();};
-voice.onpause=()=>{$("preview").textContent="试听选区";};
-new ResizeObserver(draw).observe($("wave"));
-
+  const frame = Math.round(value * state.rate);
+  const a = id === "first" ? Math.max(0, Math.min(last-1, frame)) : first;
+  const b = id === "last" ? Math.min(state.frames, Math.max(a+1, frame)) : last;
+  StudioAudio.setSelection(voice, a/state.rate, b/state.rate, {emit:true});
+  $(id).value = ((id==="first" ? first : last)/state.rate).toFixed(2);
+};
 function displayResults() {
   const rows=state.results||[];
   const key=state.id+"|"+JSON.stringify(rows);
@@ -106,7 +88,7 @@ async function refresh() {
   const incoming=await api("film/"+(visible?"view":"state"));
   if(serial!==sequence)return;
   if(incoming.id!==state.id) {
-    chosen.clear();voice.pause();meta=null;waveKey="";
+    chosen.clear();voice.pause();waveKey="";
     for(const id of ["original","direction"])$(id).value="";
     resetTarget();
     $("area").value="whole";scopeChanged();importing=false;notice("");
@@ -118,20 +100,18 @@ async function refresh() {
   $("file-title").textContent=state.name;
   $("location").textContent="项目储存位置　"+state.output;
   $("stage").textContent=state.busy||state.message||"";
-  $("retry").hidden=state.stage!=="error";$("controls").hidden=state.stage!=="ready";
+  $("retry").hidden=state.stage!=="error";$("controls").hidden=$("edit-panes").hidden=state.stage!=="ready";
   for(const id of ["generate","restore","crop","asr"])$(id).disabled=actionBusy||!!state.busy;
   displayResults();
   const key=state.id+":"+state.revision;
   if(state.stage==="ready"&&waveKey!==key) {
-    waveKey=key;meta=null;voice.pause();voice.src=pathFor("audio","source");
-    try{
-      const response=await fetch(pathFor("wave","source"));
-      if(!response.ok)throw Error("未能读取人声波形");
-      const info=await response.json();
-      if(waveKey!==key)return;
-      meta=info;first=0;last=meta.frames;draw();bounds();
-    }catch(e){if(waveKey===key)waveKey="";throw e;}
-  }else bounds();
+    waveKey=key;
+    voice.pause();
+    StudioAudio.clearSelection(voice);
+    voice.dataset.waveUrl=pathFor("wave","source");
+    voice.src=pathFor("audio","source");
+  }
+  syncSelection();
 }
 const payload=()=>({id:state.id,revision:state.revision});
 async function run(operation) {
@@ -155,6 +135,7 @@ function scopeChanged(){
 $("area").onchange=scopeChanged;
 $("generate").onclick=()=>run(async()=>{
   if(!$("original").value.trim()||!$("target").value.trim())throw Error("请填写原人声台词和修改后的台词。");
+  if($("area").value==="segment" && (!StudioAudio.selection(voice) || first>=last)) throw Error("请先在波形上拖出要修改的选区。");
   await api("film/generate",{...payload(),original:$("original").value,text:$("target").value,
     direction:$("direction").value,segment:$("area").value==="segment",first,last});
 });

@@ -109,10 +109,10 @@ CREATE TABLE IF NOT EXISTS trims (
 
 
 @lru_cache(maxsize=256)
-def waveform(path, modified, size):
+def waveform(path, modified, size, bins=160):
     with sf.SoundFile(path) as audio:
         peaks = []
-        edges = np.linspace(0, audio.frames, min(160, audio.frames) + 1, dtype=int)
+        edges = np.linspace(0, audio.frames, min(bins, audio.frames) + 1, dtype=int)
         for count in np.diff(edges):
             block = audio.read(int(count), dtype="float32")
             peaks.append(round(float(np.abs(block).max()), 4))
