@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import time
 import traceback
@@ -148,10 +149,20 @@ def startup_lock():
                     fcntl.flock(stream, fcntl.LOCK_UN)
 
 
+def open_desktop(url):
+    from urllib.parse import urlsplit
+    address = urlsplit(url)
+    if os.name == "nt" and address.hostname in {"127.0.0.1","localhost","::1"}:
+        desktop = Path(__file__).resolve().parent / "desktop/AudioWorkbench.exe"
+        subprocess.Popen([str(desktop), str(address.port)], cwd=ROOT, close_fds=True)
+    else:
+        webbrowser.open(url)
+
+
 def reopen(url, *, open_browser):
     print(f"屿明音频工作台已启动 {url}", flush=True)
     if open_browser:
-        webbrowser.open(url)
+        open_desktop(url)
 
 
 def run_ui(args):
@@ -215,7 +226,9 @@ def run_ui(args):
                     httpd.server_close()
                 STATE.shutdown()
                 raise
-            serve(httpd, open_browser=args.open_browser)
+            if args.open_browser:
+                open_desktop(url)
+            serve(httpd, open_browser=False)
 
 
 def main(argv=None):

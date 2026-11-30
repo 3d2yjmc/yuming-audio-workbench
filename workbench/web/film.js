@@ -1,5 +1,16 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const targetField = $("target");
+const targetEditor = ScriptEditor.mount(targetField);
+targetEditor.view.contentDOM.setAttribute("aria-labelledby","target-label");
+function resetTarget() {
+  targetField.value = "";
+  targetEditor.reset();
+}
+window.addEventListener("storage", event => {
+  if (event.key === "drama3.ui.language") I18n.setLocale(event.newValue, false);
+});
+document.addEventListener("drama:languagechange", () => ScriptEditor.translate());
 const node = (tag, cls, text) => {
   const element = document.createElement(tag);
   if (cls) element.className = cls;
@@ -96,7 +107,8 @@ async function refresh() {
   if(serial!==sequence)return;
   if(incoming.id!==state.id) {
     chosen.clear();voice.pause();meta=null;waveKey="";
-    for(const id of ["original","target","direction"])$(id).value="";
+    for(const id of ["original","direction"])$(id).value="";
+    resetTarget();
     $("area").value="whole";scopeChanged();importing=false;notice("");
   }
   state=incoming;
@@ -132,12 +144,13 @@ async function run(operation) {
 }
 for(const action of ["crop","restore","retry"]) $(action).onclick=()=>run(async()=>{
   await api("film/"+action,{...payload(),first,last});
-  if(action!=="retry"){$("original").value="";$("target").value="";}
+  if(action!=="retry"){$("original").value="";resetTarget();}
 });
 function scopeChanged(){
   const segment=$("area").value==="segment";
   $("direction").hidden=$("direction-label").hidden=segment;
   $("target").placeholder=segment?"输入波形选区内的新台词":"输入整段修改后的台词";
+  targetEditor.sync();
 }
 $("area").onchange=scopeChanged;
 $("generate").onclick=()=>run(async()=>{
@@ -154,7 +167,10 @@ $("asr").onclick=()=>run(async()=>{
   }
   if(waveKey!==key)return;
   if(task.status!=="complete")throw Error(task.error||"语音识别暂不可用，可以手动填写原台词。");
-  if($("original").value===previous){$("original").value=task.result.text;if(!$("target").value)$("target").value=task.result.text;}
+  if($("original").value===previous){
+    $("original").value=task.result.text;
+    if(!targetField.value){targetField.value=task.result.text;targetEditor.sync();}
+  }
   return "台词识别完成。";
 });
 for(const [id,action] of [["save","save"],["send","import"]])$(id).onclick=()=>run(async()=>{

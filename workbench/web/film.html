@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN" class="compact-studio"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>漫剧音频修改 · 屿明音频工作台</title>
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/studio.css">
 <link rel="stylesheet" href="/studio/assets/studio.css"><link rel="stylesheet" href="/studio/assets/folders.css"><link rel="stylesheet" href="/studio/assets/drama.css"><link rel="stylesheet" href="/studio/assets/film.css">
+<script defer src="/assets/i18n.js"></script><script defer src="/assets/script-editor.js"></script>
 <script defer src="/studio/assets/film.js"></script><script defer src="/studio/assets/folders.js"></script></head>
 <body><main class="film-page">
 <header class="film-top"><div><h1>漫剧音频修改</h1><p id="file-title">打开成片，提取人声并修改台词。</p></div><button id="switch" hidden>更换素材</button></header>
@@ -18,7 +20,7 @@
 <div class="interval"><label>起点（秒）<input id="first" type="number" min="0" step="0.01"></label><label>终点（秒）<input id="last" type="number" min="0" step="0.01"></label><button id="crop">裁剪</button><button id="restore">恢复完整人声</button></div>
 <div class="fieldhead"><label for="original">原人声台词</label><button id="asr" class="text-button">识别台词</button></div><textarea id="original" rows="2" placeholder="识别或填写当前人声对应的原台词"></textarea>
 <label for="area">修改范围</label><select id="area"><option value="whole">整段人声</option><option value="segment">波形选区</option></select>
-<label for="target">修改后的台词</label><textarea id="target" rows="3" placeholder="输入要生成的台词"></textarea>
+<div class="audio-edit-line"><label for="target" id="target-label">修改后的台词</label><textarea id="target" rows="3" placeholder="输入要生成的台词"></textarea></div>
 <label id="direction-label" for="direction">演绎要求</label><input id="direction" placeholder="例如：语速放慢，语气轻一些">
 <div class="actions"><button id="generate" class="primary">生成修改版</button></div></div></section>
 <section class="pane result-pane"><div class="panel-heading"><h2>编辑结果</h2><span id="count" class="count">0 个版本</span></div><div id="results"></div>

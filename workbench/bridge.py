@@ -133,7 +133,8 @@ def workbench_handler(original, state, root):
                 action = route[5:]
                 if not write:
                     if action == "about":
-                        return {"app":"yuming-film-edit","protocol":1}
+                        return {"app":"yuming-film-edit","protocol":2,
+                                "desktop": (APP_DIR / "desktop/AudioWorkbench.exe").relative_to(root).as_posix()}
                     if action in {"state","view"}:
                         return film.snapshot(action=="view")
                     match = re.fullmatch(r"(audio|wave)/([a-f0-9]{32})/(source|original|[a-f0-9]{32})", action)

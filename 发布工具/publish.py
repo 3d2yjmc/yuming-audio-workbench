@@ -29,6 +29,9 @@ FILES = (
     "web/folders.css", "web/folders.js", "web/wave.css", "web/wave.js",
     "web/shell.css", "web/shell.js",
     "film.py", "film_media.py", "JianyingAudio.exe", "web/film.html", "web/film.css", "web/film.js",
+    "desktop/AudioWorkbench.exe", "desktop/audio.ico", "desktop/Microsoft.Web.WebView2.Core.dll",
+    "desktop/Microsoft.Web.WebView2.WinForms.dll", "desktop/WebView2Loader.dll",
+    "desktop/WebView2-LICENSE.txt", "desktop/WebView2-NOTICE.txt",
 )
 
 
