@@ -10,4 +10,27 @@ html.ym-open .workspace-nav button.nav[data-view]:hover {background:var(--hover)
 #ym-frame {width:100%;height:100%;border:0;background:var(--bg)}
 #ym-film-frame {width:100%;height:100%;border:0;background:var(--bg)}
 .compact-studio .ym-entry+.ym-entry{margin-top:6px}
+#ym-download-settings {display:none;width:100%;max-width:1320px;margin:0 auto 16px}
+html:is([data-view="generate"],[data-view="audio-import"],[data-view="audio-edit"]) #ym-download-settings {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 14px;border-bottom:1px solid var(--line)
+}
+#ym-download-settings label {font-weight:600}
+#ym-download-directory {flex:1 1 180px;min-width:0;width:auto}
+#ym-download-settings button {white-space:nowrap}
+#ym-download-status:not(:empty) {flex-basis:100%;color:var(--accent)}
+#ym-download-status:empty {display:none}
+.result-box .ym-audio-save {display:none}
+:is(#view-generate,#view-audio-edit,#view-audio-import) .result-box a[download] {display:none}
+:is(#view-generate,#view-audio-edit,#view-audio-import) .result-box .ym-audio-save {display:inline-flex;align-items:center}
+.ym-audio-save:disabled {opacity:.55;cursor:not-allowed}
+.ym-save-notice {max-width:100%;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.result-actions .ym-save-notice,.reference-wave-actions .ym-save-notice {flex-basis:100%}
+.compact-studio #folder-picker {border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--panel)}
+#folder-picker::backdrop {background:#19253455}
+#folder-picker .picker-heading,#folder-picker .picker-sidebar {background:var(--panel-deep)}
+#folder-picker .picker-heading h2 {margin:0;font-size:18px}
+#folder-picker .picker-path input,#folder-picker #picker-name {flex:1;width:0;padding:6px 9px}
+#folder-picker .picker-place.active {color:var(--accent);background:var(--accent-soft)}
+#folder-picker .picker-footer .primary {background:var(--accent);color:white}
+#folder-picker [hidden] {display:none!important}
 @media(max-width:760px){.compact-studio .ym-entry{margin:3px 0;padding:4px 9px;min-height:31px;font-size:13px}.ym-open #ym-view{height:calc(100dvh - 92px)}}

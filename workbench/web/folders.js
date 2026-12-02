@@ -1,6 +1,13 @@
 "use strict";
 
 (() => {
+  const $ = id => document.getElementById(id);
+  const node = (tag, className, text) => {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
   const dialog = $("folder-picker");
   const address = $("picker-address");
   const editor = $("picker-create");
@@ -79,7 +86,12 @@
     updateControls();
     message(action === "create" ? "正在创建文件夹…" : "正在读取目录…");
     try {
-      const result = await api("folders/" + action, data);
+      const response = await fetch("/studio/api/folders/" + action, {
+        method: "POST", headers: {"Content-Type":"application/json", "X-Voice-Studio":"1"},
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) throw Object.assign(new Error(result.error || "读取文件夹失败。"), {status:response.status});
       if (token !== session || !dialog.open) return false;
       display(result);
       message(action === "create" ? "已进入新建文件夹，可直接确认。" : "");
@@ -104,7 +116,8 @@
     $("picker-places").replaceChildren();
     $("picker-list").replaceChildren();
     $("picker-list-title").textContent = "子文件夹";
-    $("picker-title").textContent = button.dataset.browse === "directory" ? "选择音频储存文件夹" : button.dataset.browse === "output" ? "选择音色储存文件夹" : "选择软件数据目录";
+    $("picker-title").textContent = button.dataset.pickerTitle ||
+      (button.dataset.browse === "directory" ? "选择音频储存文件夹" : button.dataset.browse === "output" ? "选择音色储存文件夹" : "选择软件数据目录");
     editName(false);
     dialog.showModal();
     const initial = address.value;
@@ -115,6 +128,7 @@
   }
 
   document.querySelectorAll("[data-browse]").forEach(b => b.onclick = () => openPicker(b));
+  dialog.querySelectorAll("[data-close]").forEach(b => b.onclick = () => dialog.close());
   $("picker-navigate").onsubmit = e => {
     e.preventDefault();
     load("list",{path:address.value.trim()});

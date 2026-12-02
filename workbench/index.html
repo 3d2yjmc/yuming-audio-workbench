@@ -19,6 +19,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/studio.css">
+  <link rel="stylesheet" href="/studio/assets/folders.css">
   <link rel="stylesheet" href="/studio/assets/shell.css">
 </head>
 <body>
@@ -91,6 +92,12 @@
         <div class="model-picker"><label for="active-model" data-i18n="Generation model">Generation model</label><select id="active-model" disabled><option value="" data-i18n="Loading models…">Loading models…</option></select></div>
         <button id="apply-active-model" class="secondary-btn" disabled><span data-i18n="Switch model">Switch model</span></button><button id="manage-models" class="text-btn"><span data-i18n="Manage models">Manage models</span><svg class="icon"><use href="#i-chevron"/></svg></button>
         <p id="active-model-status" class="model-status" role="status" aria-live="polite"><span data-i18n="Loading models…">Loading models…</span></p>
+      </section>
+      <section id="ym-download-settings" aria-label="音频下载设置">
+        <label for="ym-download-directory">音频下载位置</label>
+        <input id="ym-download-directory" class="input" readonly placeholder="请先选择下载文件夹" aria-describedby="ym-download-status">
+        <button type="button" class="secondary-btn" id="ym-download-browse" data-browse="ym-download-directory" data-picker-title="选择音频下载文件夹">选择文件夹</button>
+        <span id="ym-download-status" role="status"></span>
       </section>
       <section class="view" id="view-generate">
         <div class="workspace-grid generation-grid">
@@ -183,7 +190,7 @@
                   <div class="reference-wave-actions" id="audio-import-trim-actions">
                     <button id="audio-import-crop" type="button" class="secondary-btn" disabled>裁剪选区</button>
                     <button id="audio-import-restore" type="button" class="secondary-btn" disabled>恢复原音频</button>
-                    <a id="audio-import-download" class="text-btn" hidden download>下载裁剪音频</a>
+                    <button type="button" id="audio-import-download" class="text-btn ym-audio-save" hidden disabled>下载裁剪音频</button>
                     <span id="audio-import-trim-hint" class="field-help" role="status"></span>
                   </div>
                 </div>
@@ -412,6 +419,29 @@
       <button id="delete-confirm" class="secondary-btn danger-button" type="button"><span data-i18n="Delete">Delete</span></button>
     </div>
   </dialog>
+  <dialog id="folder-picker" aria-labelledby="picker-title">
+  <header class="picker-heading"><h2 id="picker-title">选择储存文件夹</h2><button type="button" class="icon-button" data-close aria-label="关闭文件夹选择器">×</button></header>
+  <form id="picker-navigate" class="picker-path">
+    <button type="button" id="picker-up" aria-label="上一级文件夹" title="上一级文件夹">↑</button>
+    <input id="picker-address" aria-label="文件夹路径" placeholder="输入完整路径，或从下方选择磁盘" spellcheck="false" autocomplete="off">
+    <button type="submit" id="picker-go">前往</button>
+  </form>
+  <div class="picker-body">
+    <aside class="picker-sidebar" aria-label="可用位置"><b>位置</b><div id="picker-places"></div></aside>
+    <section class="picker-contents" aria-label="文件夹列表">
+      <div class="picker-tools">
+        <div id="picker-toolbar"><strong id="picker-list-title">此电脑</strong><button type="button" id="picker-new">＋ 新建文件夹</button></div>
+        <form id="picker-create" hidden>
+          <input id="picker-name" aria-label="新文件夹名称" placeholder="新文件夹名称" autocomplete="off" maxlength="255" required>
+          <button type="submit" id="picker-add">创建</button><button type="button" id="picker-dismiss" aria-label="取消新建">取消</button>
+        </form>
+      </div>
+      <div id="picker-list"></div>
+    </section>
+  </div>
+  <div id="picker-feedback" aria-live="polite"></div>
+  <footer class="picker-footer"><button type="button" data-close>取消</button><button type="button" class="primary" id="picker-choose">使用此文件夹</button></footer>
+</dialog>
   <script src="/assets/i18n.js"></script>
   <script src="/assets/controls.js"></script>
   <script src="/assets/player.js"></script>
@@ -422,5 +452,7 @@
   <script src="/assets/audio-editor.js"></script>
   <script src="/assets/studio.js"></script>
   <script src="/studio/assets/audio-import.js"></script>
+  <script src="/studio/assets/folders.js"></script>
+  <script src="/studio/assets/downloads.js"></script>
 </body>
 </html>

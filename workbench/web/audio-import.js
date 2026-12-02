@@ -136,8 +136,8 @@
     $('restore').disabled = busy || !draft.trimOriginal;
     $('download').hidden = !draft.trimOriginal;
     if (draft.trimOriginal) {
-      $('download').href = src;
-      $('download').download = draft.upload.filename;
+      $('download').dataset.source = src;
+      $('download').dataset.filename = draft.upload.filename;
     }
     $('trim-hint').textContent = !hasAudio ? '' : length > 0
       ? '已选 ' + length.toFixed(2) + ' 秒' + (length < 0.5 ? '，至少选择 0.5 秒' : '')

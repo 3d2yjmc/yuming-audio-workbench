@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 import soundfile as sf
 from store import Studio, StudioError, parse_roles, waveform
 from film import FilmEditor, MEDIA
+from downloads import AudioDownloads
 
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
@@ -63,6 +64,7 @@ def workbench_handler(original, state, root):
 
     studio = Studio(generate, state.data_root / "workbench-location.json")
     film = FilmEditor(state, root)
+    downloads = AudioDownloads(root, state.data_root)
 
     class Handler(original):
         def do_GET(self):
@@ -129,6 +131,10 @@ def workbench_handler(original, state, root):
                 return self._json(400,{"error":str(exc)})
 
         def dispatch(self, route, b, write):
+            if route == "downloads/location":
+                return downloads.choose(b.get("path")) if write else downloads.location()
+            if route == "downloads/save" and write:
+                return downloads.save(b.get("path"), b.get("source"), b.get("filename"))
             if route.startswith("film/"):
                 action = route[5:]
                 if not write:
