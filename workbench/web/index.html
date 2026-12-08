@@ -28,7 +28,10 @@
 <button class="back" id="back">← 所有项目</button>
 <div class="page-title work-title"><div><h1 id="title"></h1><p id="summary" aria-live="polite"></p></div><button id="batch" class="primary">▷ 按顺序生成</button></div>
 <div class="progress"><div id="progress-bar"></div></div>
-<div class="work-grid"><aside class="index panel"><div class="index-head"><h2>角色目录</h2><input id="search" type="search" placeholder="查找角色…" aria-label="查找角色"></div><div id="role-list"></div></aside><section id="cards" aria-label="角色工作区"></section></div>
+<div class="work-grid"><aside class="index panel"><div class="index-head">
+<h2>角色目录</h2><input id="search" type="search" placeholder="查找角色…" aria-label="查找角色">
+<div class="audio-legend" aria-label="试音状态"><span data-audio-state="empty">未生成</span><span data-audio-state="pending">待保存</span><span data-audio-state="saved">已保存</span></div>
+</div><div id="role-list"></div></aside><section id="cards" aria-label="角色工作区"></section></div>
 </main>
 <template id="card-template"><article class="card panel">
 <header class="card-head"><span class="number"></span><div><h2 class="role-title"></h2><div class="identity"></div></div><span class="status"></span></header>

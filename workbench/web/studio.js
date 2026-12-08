@@ -182,7 +182,7 @@ function addCard(r) {
   fields.forEach(k => field(el,k).oninput = () => {
     q(el,".draft").textContent = "有待保存的修改";
     clearTimeout(c.timer); c.timer = setTimeout(() => flush(c).catch(e => toast(e.message)),450);
-    if (k === "name") validateNames();
+    if (k === "name") { updateAudioStatus(c); validateNames(); }
   });
   el.querySelectorAll("[data-action]").forEach(b => b.onclick = () => action(c,b.dataset.action));
   q(el,".versions").onchange = e => { c.take = Number(e.target.value); updateCard(c,c.row,false); validateNames(); };
@@ -190,7 +190,22 @@ function addCard(r) {
   $("cards").append(el); $("role-list").append(link); cards.set(r.id,c);
   return c;
 }
+function updateAudioStatus(c) {
+  const r = c.row;
+  const saved = c.take > 0 && c.take === r.saved_take && field(c.el,"name").value === r.saved_name;
+  const state = saved ? "saved" : c.take ? "pending" : "empty";
+  const label = {empty:"未生成", pending:"待保存", saved:"已保存"}[state];
+  const activity = r.running ? "正在生成" : r.position ? "排队第 " + r.position + " 位" : r.error ? "生成失败" : "";
+  const badge = q(c.el,".status");
+  badge.textContent = activity ? label + " · " + activity : label;
+  badge.dataset.audioState = state;
+  c.link.dataset.audioState = state;
+  c.link.title = r.identity + " · " + badge.textContent;
+  c.link.setAttribute("aria-label", r.seq + " " + c.link.title);
+  q(c.el,".save").textContent = saved ? "已保存音频" : "保存音频";
+}
 function updateCard(c,r,fromServer=true) {
+  const opening = !c.row;
   c.row = r;
   const el = c.el, takes = r.takes, busy = r.position > 0 || r.running;
   if (fromServer && !dirty(c) && !c.saving && r.revision > c.revision) {
@@ -200,7 +215,10 @@ function updateCard(c,r,fromServer=true) {
   const latest = takes[0]?.id || 0;
   if (latest !== c.latest) {
     c.latest = latest;
-    if (!c.wave.changed && !c.wave.working) c.take = latest;
+    if (!c.wave.changed && !c.wave.working) {
+      const openSaved = opening && r.saved_name === r.name && takes.some(t => t.id === r.saved_take);
+      c.take = openSaved ? r.saved_take : latest;
+    }
   }
   const versionKey = takes.map(t => t.id).join(",");
   const versions = q(el,".versions");
@@ -214,18 +232,12 @@ function updateCard(c,r,fromServer=true) {
   const chosen = takes.find(t => t.id === c.take);
   const differs = chosen && (chosen.control !== field(el,"control").value || chosen.target !== field(el,"target").value);
   q(el,".take-note").textContent = differs ? "此试音使用较早的描述或台词。" : "";
-  const saved = r.saved_take === c.take && r.saved_name === field(el,"name").value && c.take;
-  const status = r.running ? "正在生成" : r.position ? "排队第 " + r.position + " 位" : r.error ? "生成失败" : saved ? "已保存" : c.take ? "待试听" : "待生成";
-  q(el,".status").textContent = status;
-  q(el,".status").className = "status " + (busy ? "busy" : c.take ? "ready" : "");
-  q(c.link,".dot").className = "dot " + (r.error ? "fail" : busy ? "wait" : c.take ? "ready" : "");
-  c.link.title = r.identity + " · " + status;
+  updateAudioStatus(c);
   const generate = q(el,".queue");
   generate.disabled = busy || Boolean(c.acting);
   generate.textContent = r.running ? "正在生成…" : r.position ? "排队生成中" : c.take ? "重新生成" : "生成音色";
   for (const k of ["priority","cancel"]) { q(el,"." + k).hidden = !r.position || r.running; }
   q(el,".failure").textContent = r.error ? "本次生成失败：" + r.error : "";
-  q(el,".save").textContent = saved ? "已保存音频" : "保存音频";
 }
 function validateNames() {
   const names = new Map();
